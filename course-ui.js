@@ -167,11 +167,11 @@
   // Certificate: a PNG drawn in the browser. It records completion and results in THIS app only.
   function drawCert(c) {
     var cv = $('c-canvas'), x = cv.getContext('2d'), W = cv.width = 1400, H = cv.height = 900;
-    x.fillStyle = '#fbf8ff'; x.fillRect(0, 0, W, H); x.strokeStyle = '#7c3aed'; x.lineWidth = 10; x.strokeRect(30, 30, W - 60, H - 60); x.lineWidth = 2; x.strokeRect(52, 52, W - 104, H - 104);
+    x.fillStyle = '#fbf8ff'; x.fillRect(0, 0, W, H); x.strokeStyle = '#E01127'; x.lineWidth = 10; x.strokeRect(30, 30, W - 60, H - 60); x.lineWidth = 2; x.strokeRect(52, 52, W - 104, H - 104);
     x.textAlign = 'center'; x.direction = c.track === 'ar' ? 'rtl' : 'ltr'; x.fillStyle = '#2a1458';
     var ar = c.track === 'ar'; x.font = '700 64px "Segoe UI",Tahoma,Arial'; x.fillText(c.manual ? (ar ? 'شهادة إتمام يدوي لكورس الكتابة' : 'Manual Completion: Typing Course') : (ar ? 'شهادة إتمام كورس الكتابة' : 'Typing Course Completion'), W / 2, 190);
     x.font = '30px "Segoe UI",Tahoma,Arial'; x.fillStyle = '#5b4a85'; x.fillText(ar ? 'بتفيد إن' : 'This records that', W / 2, 290);
-    x.fillStyle = '#6d28d9'; x.font = '700 80px "Segoe UI",Tahoma,Arial'; x.fillText(c.name, W / 2, 400);
+    x.fillStyle = '#141418'; x.font = '700 80px "Segoe UI",Tahoma,Arial'; x.fillText(c.name, W / 2, 400);
     if (c.manual) {
       x.fillStyle = '#2a1458'; x.font = '34px "Segoe UI",Tahoma,Arial';
       x.fillText(ar ? 'اتعلّم مسار الكتابة العربي مكتمل يدويًا من صاحب الحساب' : 'The English typing track was marked complete by the account owner', W / 2, 490);

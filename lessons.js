@@ -3,7 +3,7 @@
   var L = window.TypingLogic;
   var KEY = 'typing-trainer-lessons-v1';
   var $ = function (id) { return document.getElementById(id); };
-  var COLORS = { L5: '#ff8aa5', L4: '#ffb36b', L3: '#ffe27a', L2: '#7ee8b0', R2: '#6ad7ff', R3: '#8fa8ff', R4: '#c9a7ff', R5: '#ff9be0' };
+  var COLORS = { L5: '#C2185B', L4: '#C2410C', L3: '#A16207', L2: '#15803D', R2: '#0369A1', R3: '#4338CA', R4: '#7E22CE', R5: '#BE185D' };
   var lang = 'ar', cur = -1, tokens = [], pos = 0, mistakes = 0, start = 0, active = false, badKeys = {};
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
@@ -72,7 +72,7 @@
       var s = document.createElement('span'); s.textContent = t === ' ' ? '·' : t;
       s.className = i < pos ? 'done' : (i === pos ? 'now' : ''); rb.appendChild(s);
     });
-    $('st-prog').textContent = pos + ' / ' + tokens.length;
+    $('st-prog').textContent = pos + ' / ' + tokens.length; $('st-prog').dir = 'ltr';
     var t = tokens[pos]; if (t === undefined) return;
     var code = L.codeForChar(lang, t);
     $('big').textContent = t === ' ' ? 'مسافة' : t;

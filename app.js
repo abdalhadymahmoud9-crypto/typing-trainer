@@ -22,7 +22,11 @@
       box.appendChild(document.createTextNode(' '));
     });
     var cur = box.querySelector('.cur');
-    if (cur && cur.offsetTop > 120) box.scrollTop = cur.offsetTop - 60;
+    if (cur) {
+      var br = box.getBoundingClientRect(), cr = cur.getBoundingClientRect();
+      var curTop = cr.top - br.top + box.scrollTop, curBottom = cr.bottom - br.top + box.scrollTop;
+      box.scrollTop = L.keepInView(curTop, curBottom, box.scrollTop, box.clientHeight, 10);
+    }
   }
 
   function reset() {
@@ -34,6 +38,7 @@
     $('hint').textContent = 'ابدأ الكتابة وهيشتغل العدّاد';
     $('input').value = ''; $('input').disabled = false;
     $('result').hidden = true;
+    $('words').scrollTop = 0;
     render();
     $('input').focus();
   }
@@ -96,16 +101,16 @@
     $('chart-empty').hidden = pts.length > 0;
     if (pts.length) {
       var max = Math.max.apply(null, pts.map(function (p) { return p.wpm; }).concat([10]));
-      ctx.strokeStyle = 'rgba(188,195,210,.2)'; ctx.fillStyle = '#B4BCCD'; ctx.font = '12px sans-serif';
+      ctx.strokeStyle = 'rgba(12,12,14,.12)'; ctx.fillStyle = '#5B6068'; ctx.font = '12px sans-serif';
       ctx.beginPath(); ctx.moveTo(30, 10); ctx.lineTo(30, ht - 20); ctx.lineTo(w - 6, ht - 20); ctx.stroke();
       ctx.fillText(max, 2, 18); ctx.fillText('0', 12, ht - 22);
       var x0 = 36, step = pts.length > 1 ? (w - 50) / (pts.length - 1) : 0;
-      ctx.strokeStyle = '#c9a7ff'; ctx.lineWidth = 2.5; ctx.beginPath();
+      ctx.strokeStyle = '#E01127'; ctx.lineWidth = 2.5; ctx.beginPath();
       pts.forEach(function (p, i) {
         var x = x0 + i * step, y = (ht - 20) - (p.wpm / max) * (ht - 36);
         if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
       });
-      ctx.stroke(); ctx.fillStyle = '#c9a7ff';
+      ctx.stroke(); ctx.fillStyle = '#E01127';
       pts.forEach(function (p, i) {
         ctx.beginPath(); ctx.arc(x0 + i * step, (ht - 20) - (p.wpm / max) * (ht - 36), 3.5, 0, 7); ctx.fill();
       });

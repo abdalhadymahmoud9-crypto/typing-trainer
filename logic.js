@@ -62,6 +62,18 @@
     };
   }
 
+
+  // Keep the word being typed inside the visible part of the word box.
+  // curTop/curBottom are the current word's edges measured inside the box's scroll content;
+  // scrollTop is where the box is now, boxHeight is the visible height, lead is the margin kept above and below.
+  function keepInView(curTop, curBottom, scrollTop, boxHeight, lead) {
+    lead = lead == null ? 8 : lead;
+    var top = curTop - scrollTop, bottom = curBottom - scrollTop;
+    if (top < lead) return Math.max(0, scrollTop + top - lead);
+    if (bottom > boxHeight - lead) return Math.max(0, scrollTop + bottom - (boxHeight - lead));
+    return Math.max(0, scrollTop);
+  }
+
   function weakKeys(history, top) {
     var total = {};
     history.forEach(function (h) {
@@ -201,5 +213,5 @@
   return { ROWS: ROWS, LAYOUT: LAYOUT, FINGER: FINGER, FINGER_NAME: FINGER_NAME, HOME: HOME, STEPS: STEPS, lessonKeys: lessonKeys, lessonCount: lessonCount,
            makeLessonText: makeLessonText, tokenize: tokenize, codeForChar: codeForChar, isHit: isHit, gradeLesson: gradeLesson,
            isUnlocked: isUnlocked, recordLesson: recordLesson, BANK: BANK, normalize: normalize, pickWords: pickWords, compareWord: compareWord,
-           summarize: summarize, weakKeys: weakKeys, bestWpm: bestWpm };
+           summarize: summarize, weakKeys: weakKeys, bestWpm: bestWpm, keepInView: keepInView };
 });

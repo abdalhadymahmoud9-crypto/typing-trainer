@@ -96,3 +96,20 @@ test('recordLesson survives an empty or partial saved record', () => {
   const p = L.recordLesson({ ar: { 0: {} } }, 'ar', 0, { stars: 2, acc: 98, wpm: 25 });
   assert.deepStrictEqual(p.ar['0'], { stars: 2, acc: 98, wpm: 25, tries: 1 });
 });
+
+test('keepInView leaves a word that is already visible alone', () => {
+  assert.strictEqual(L.keepInView(40, 90, 0, 230, 10), 0);
+});
+test('keepInView scrolls down just enough when the word drops past the bottom', () => {
+  // word bottom at 240 in a 230-tall box, 10px lead -> scroll 20
+  assert.strictEqual(L.keepInView(200, 240, 0, 230, 10), 20);
+});
+test('keepInView scrolls back up when the word is above the top', () => {
+  assert.strictEqual(L.keepInView(120, 160, 150, 230, 10), 110);
+});
+test('keepInView never goes negative', () => {
+  assert.strictEqual(L.keepInView(2, 40, 0, 230, 10), 0);
+});
+test('keepInView keeps the same scroll position when the word sits mid-box', () => {
+  assert.strictEqual(L.keepInView(150, 190, 60, 230, 10), 60);
+});

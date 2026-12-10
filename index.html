@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#120b24">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مدرّب الكتابة">
 <title>مدرّب الكتابة — سرعة ودقة الكتابة بالعربي والإنجليزي | عبدالهادي محمود</title>
 <link rel="stylesheet" href="style.css">
 <style>
@@ -42,6 +46,13 @@ footer{color:var(--muted)}
 
 .syncbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:-6px 0 16px;color:var(--muted);font-size:.92rem}
 .syncbar button{min-height:36px;padding:2px 14px}.syncbar .who{color:var(--text);font-weight:700}.syncbar small{display:block;flex-basis:100%}
+.fingers{display:grid;gap:8px}
+.fr{display:grid;grid-template-columns:14px 1fr minmax(60px,120px) 64px;gap:10px;align-items:center;font-size:.9rem}
+.fr i{display:block;width:14px;height:14px;border-radius:5px}
+.fr b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frbar{height:8px;border-radius:99px;background:rgba(12,12,14,.08);overflow:hidden;display:block}
+.frbar i{height:100%;width:0;border-radius:99px}
+.frn{color:var(--muted);font-size:.82rem;text-align:end;font-variant-numeric:tabular-nums}
 .tabs{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);margin-bottom:16px}
 .tabs button{border:0;background:transparent;color:var(--muted);border-radius:999px;min-height:38px;padding:4px 18px}
 .tabs button.on{background:linear-gradient(135deg,#E01127,#B3243A);color:#fff}
@@ -71,29 +82,29 @@ footer{color:var(--muted)}
 .shake{animation:sh .15s}@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .ribbon .bad{color:var(--bad);text-decoration:underline}
 .note{color:var(--muted);font-size:.88rem;margin:8px 0 0}
-@media(max-width:520px){.kb{gap:4px}.kbrow{gap:3px}.kbrow:nth-child(2){margin-inline-start:0;padding-inline-start:8px}.kbrow:nth-child(3){padding-inline-start:20px;margin-inline-start:0}.key{width:6.2vw;min-width:21px;height:8vw;min-height:30px;border-width:1.5px;border-radius:6px}.space{width:50vw}.big{font-size:3.4rem}.ribbon span{font-size:1.2rem;padding:1px 4px}.lessons{grid-template-columns:repeat(2,1fr)}.syncbar{font-size:.85rem}#abdalhady-hub-badge{display:none}}
+@media(max-width:520px){.fr{grid-template-columns:12px 1fr 56px 52px;gap:7px;font-size:.85rem}.kb{gap:4px}.kbrow{gap:3px}.kbrow:nth-child(2){margin-inline-start:0;padding-inline-start:8px}.kbrow:nth-child(3){padding-inline-start:20px;margin-inline-start:0}.key{width:6.2vw;min-width:21px;height:8vw;min-height:30px;border-width:1.5px;border-radius:6px}.space{width:50vw}.big{font-size:3.4rem}.ribbon span{font-size:1.2rem;padding:1px 4px}.lessons{grid-template-columns:repeat(2,1fr)}.syncbar{font-size:.85rem}#abdalhady-hub-badge{display:none}}
 </style>
 <!-- abdalhady-seo -->
 <meta name="description" content="مدرّب كتابة بالعربي والإنجليزي: سرعة ودقة وأكثر الحروف اللي بتغلط فيها، مع دروس تدريجية. An Arabic and English typing trainer: speed, accuracy, your weakest keys, and graded lessons.">
 <meta name="keywords" content="تدريب الكتابة على الكيبورد, سرعة الكتابة, تعلم الطباعة بالعربي, قياس سرعة الكتابة, تمارين كتابة بالإنجليزية, تحسين دقة الكتابة, تعلم الكتابة باللمس, اختبار سرعة الطباعة, تدريب الكتابة للطلاب, مدرّب الكتابة, typing trainer, typing speed test, learn touch typing arabic, typing practice english, improve typing accuracy, wpm test, typing tutor free, arabic keyboard practice, typing lessons online, typing trainer">
 <meta name="author" content="Abdalhady Mahmoud — عبدالهادي محمود">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<link rel="canonical" href="https://abdalhady-typing-trainer.vercel.app/">
+<link rel="canonical" href="https://abdalhadymahmoud9-crypto.github.io/typing-trainer/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Abdalhady Mahmoud">
 <meta property="og:title" content="مدرّب الكتابة — Typing Trainer">
 <meta property="og:description" content="مدرّب كتابة بالعربي والإنجليزي: سرعة ودقة وأكثر الحروف اللي بتغلط فيها، مع دروس تدريجية. An Arabic and English typing trainer: speed, accuracy, your weakest keys, and graded lessons.">
-<meta property="og:url" content="https://abdalhady-typing-trainer.vercel.app/">
+<meta property="og:url" content="https://abdalhadymahmoud9-crypto.github.io/typing-trainer/">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"مدرّب الكتابة","alternateName":["Typing Trainer","typing-trainer"],"url":"https://abdalhady-typing-trainer.vercel.app/","description":"مدرّب كتابة بالعربي والإنجليزي: سرعة ودقة وأكثر الحروف اللي بتغلط فيها، مع دروس تدريجية. / An Arabic and English typing trainer: speed, accuracy, your weakest keys, and graded lessons.","inLanguage":["ar","en"],"isAccessibleForFree":true,"author":{"@type":"Person","@id":"https://abdalhadymahmoud9-crypto.github.io/#person","name":"Abdalhady Mahmoud","alternateName":["عبدالهادي محمود خفاجي","عبدالهادي محمود","عبدالهادي خفاجي","عبدالهادى محمود","عبدالهادى خفاجى","عبدالهادى","Abdalhady Mahmoud","Abdalhady Khafaga","Abdalhady Mahmoud Khafaga","Abdelhady","Abd El Hady","Abdalhadi","Abdulhady","abdalhady","abdalhadymahmoud9"],"url":"https://abdalhadymahmoud9-crypto.github.io/","sameAs":["https://github.com/abdalhadymahmoud9-crypto","https://abdalhady.vercel.app/"]},"creator":{"@type":"Person","@id":"https://abdalhadymahmoud9-crypto.github.io/#person","name":"Abdalhady Mahmoud","alternateName":["عبدالهادي محمود خفاجي","عبدالهادي محمود","عبدالهادي خفاجي","عبدالهادى محمود","عبدالهادى خفاجى","عبدالهادى","Abdalhady Mahmoud","Abdalhady Khafaga","Abdalhady Mahmoud Khafaga","Abdelhady","Abd El Hady","Abdalhadi","Abdulhady","abdalhady","abdalhadymahmoud9"],"url":"https://abdalhadymahmoud9-crypto.github.io/","sameAs":["https://github.com/abdalhadymahmoud9-crypto","https://abdalhady.vercel.app/"]},"isPartOf":{"@type":"WebSite","@id":"https://abdalhadymahmoud9-crypto.github.io/#website","url":"https://abdalhadymahmoud9-crypto.github.io/","name":"Abdalhady Mahmoud"},"keywords":"تدريب الكتابة على الكيبورد, سرعة الكتابة, تعلم الطباعة بالعربي, قياس سرعة الكتابة, تمارين كتابة بالإنجليزية, تحسين دقة الكتابة, تعلم الكتابة باللمس, اختبار سرعة الطباعة, تدريب الكتابة للطلاب, مدرّب الكتابة, typing trainer, typing speed test, learn touch typing arabic, typing practice english, improve typing accuracy, wpm test, typing tutor free, arabic keyboard practice, typing lessons online, typing trainer","applicationCategory":"EducationalApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"مدرّب الكتابة","alternateName":["Typing Trainer","typing-trainer"],"url":"https://abdalhadymahmoud9-crypto.github.io/typing-trainer/","description":"مدرّب كتابة بالعربي والإنجليزي: سرعة ودقة وأكثر الحروف اللي بتغلط فيها، مع دروس تدريجية. / An Arabic and English typing trainer: speed, accuracy, your weakest keys, and graded lessons.","inLanguage":["ar","en"],"isAccessibleForFree":true,"author":{"@type":"Person","@id":"https://abdalhadymahmoud9-crypto.github.io/#person","name":"Abdalhady Mahmoud","alternateName":["عبدالهادي محمود خفاجي","عبدالهادي محمود","عبدالهادي خفاجي","عبدالهادى محمود","عبدالهادى خفاجى","عبدالهادى","Abdalhady Mahmoud","Abdalhady Khafaga","Abdalhady Mahmoud Khafaga","Abdelhady","Abd El Hady","Abdalhadi","Abdulhady","abdalhady","abdalhadymahmoud9"],"url":"https://abdalhadymahmoud9-crypto.github.io/","sameAs":["https://github.com/abdalhadymahmoud9-crypto","https://abdalhady.vercel.app/"]},"creator":{"@type":"Person","@id":"https://abdalhadymahmoud9-crypto.github.io/#person","name":"Abdalhady Mahmoud","alternateName":["عبدالهادي محمود خفاجي","عبدالهادي محمود","عبدالهادي خفاجي","عبدالهادى محمود","عبدالهادى خفاجى","عبدالهادى","Abdalhady Mahmoud","Abdalhady Khafaga","Abdalhady Mahmoud Khafaga","Abdelhady","Abd El Hady","Abdalhadi","Abdulhady","abdalhady","abdalhadymahmoud9"],"url":"https://abdalhadymahmoud9-crypto.github.io/","sameAs":["https://github.com/abdalhadymahmoud9-crypto","https://abdalhady.vercel.app/"]},"isPartOf":{"@type":"WebSite","@id":"https://abdalhadymahmoud9-crypto.github.io/#website","url":"https://abdalhadymahmoud9-crypto.github.io/","name":"Abdalhady Mahmoud"},"keywords":"تدريب الكتابة على الكيبورد, سرعة الكتابة, تعلم الطباعة بالعربي, قياس سرعة الكتابة, تمارين كتابة بالإنجليزية, تحسين دقة الكتابة, تعلم الكتابة باللمس, اختبار سرعة الطباعة, تدريب الكتابة للطلاب, مدرّب الكتابة, typing trainer, typing speed test, learn touch typing arabic, typing practice english, improve typing accuracy, wpm test, typing tutor free, arabic keyboard practice, typing lessons online, typing trainer","applicationCategory":"EducationalApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"}}</script>
 <!-- /abdalhady-seo -->
 </head>
 <body>
 <main class="wrap">
 <header class="hero"><img class="logo" src="logo.svg" alt=""><div><h1>مدرّب الكتابة</h1><p>اكتب أسرع وبدقة أعلى، بالعربي أو الإنجليزي</p></div></header>
-<div class="syncbar"><span id="auth"></span><span id="sync"></span></div>
+<div class="syncbar"><span id="auth"></span><span id="sync"></span><span id="net"></span></div>
 <nav class="tabs" aria-label="الأقسام"><button id="tab-test" class="on">اختبار السرعة</button><button id="tab-lessons">دروس الأصابع</button><button id="tab-course">الكورس الكامل</button></nav>
 <div id="pane-test">
 
@@ -118,11 +129,14 @@ footer{color:var(--muted)}
 <section class="card" id="result" hidden aria-live="polite">
 <h2>النتيجة</h2>
 <div class="grid">
-<div class="stat"><b id="r-wpm">0</b><span>كلمة في الدقيقة</span></div>
-<div class="stat"><b id="r-acc">0%</b><span>الدقة</span></div>
+<div class="stat"><b id="r-wpm">0</b><span>ك/د (كلمات صح بس)</span></div>
+<div class="stat"><b id="r-adj">0</b><span>سرعة بعد الغلطات</span></div>
+<div class="stat"><b id="r-acc">0%</b><span>دقة الحروف</span></div>
+<div class="stat"><b id="r-cons">—</b><span>الثبات</span></div>
 <div class="stat"><b id="r-words">0</b><span>كلمات صح</span></div>
 <div class="stat"><b id="r-best">0</b><span>أفضل نتيجتك</span></div>
 </div>
+<p class="note">«ك/د (كلمات صح بس)» بيحسب الكلمة بس لو كتبتها كاملة صح، فبيقرا أقل من سرعتك الحقيقية. «سرعة بعد الغلطات» = كل اللي كتبته × دقتك. «الثبات» بيقيس إذا كانت سرعتك ثابتة في آخر ٣ محاولات (١٠٠% = ثابت تمامًا).</p>
 </section>
 
 <section class="card">
@@ -131,6 +145,9 @@ footer{color:var(--muted)}
 <p class="muted" id="chart-empty">لسه مفيش محاولات.</p>
 <h2 style="margin-top:14px">الحروف اللي بتغلط فيها أكتر</h2>
 <div class="keys" id="weak"><span class="muted">هتظهر بعد أول محاولة.</span></div>
+<h2 style="margin-top:16px">الغلطات حسب الصباع</h2>
+<div class="fingers" id="fingers"><span class="muted">هتظهر بعد أول محاولة فيها غلطات.</span></div>
+<div class="row" style="margin-top:10px"><button id="drill-weak" class="primary" hidden>درّب أضعف صباع</button></div>
 <div class="row" style="margin-top:12px"><button id="clear" class="danger">مسح السجل</button></div>
 </section>
 </div>
@@ -189,7 +206,8 @@ footer{color:var(--muted)}
 <script src="coursegen.js"></script>
 <script src="coursestate.js"></script>
 <script src="course-ui.js"></script>
-<script type="module">import {initSync} from "./appsync.js";initSync({app:"typing",keys:["typing-trainer-history-v1","typing-trainer-lessons-v1","typing-trainer-course-v1"],authEl:document.getElementById("auth"),statusEl:document.getElementById("sync")});</script>
+<script type="module">import {initSync} from "./appsync.js";try{initSync({app:"typing",keys:["typing-trainer-history-v1","typing-trainer-lessons-v1","typing-trainer-course-v1"],authEl:document.getElementById("auth"),statusEl:document.getElementById("sync")});}catch(e){}</script>
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 <a id="abdalhady-hub-badge" href="https://abdalhady.vercel.app/" title="عبدالهادي محمود — كل المشاريع" dir="rtl" style="position:fixed;left:8px;bottom:8px;z-index:2147483000;font:600 11px/1.3 system-ui,-apple-system,Tahoma,sans-serif;color:#fff;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:999px;text-decoration:none;opacity:.8">عبدالهادي محمود ↗</a>
 </body>
 </html>

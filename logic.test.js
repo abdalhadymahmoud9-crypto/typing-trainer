@@ -113,3 +113,87 @@ test('keepInView never goes negative', () => {
 test('keepInView keeps the same scroll position when the word sits mid-box', () => {
   assert.strictEqual(L.keepInView(150, 190, 60, 230, 10), 60);
 });
+
+// ---------- speed and accuracy model ----------
+test('summarize reports gross and adjusted speed next to the strict figure', () => {
+  const s = L.summarize(['hello', 'world'], ['hello', 'wurld'], 60000);
+  assert.strictEqual(s.wpm, 1);          // one whole correct word: (5+1)/5 per minute
+  assert.strictEqual(s.grossWpm, 2);     // 10 letters + 1 space = 11 chars -> 2.2
+  assert.strictEqual(s.charAccuracy, 90);
+  assert.strictEqual(s.adjWpm, 2);       // 2 gross scaled by 0.9, rounded
+  assert.strictEqual(s.errors, 1);
+});
+test('adjusted speed collapses when the typing is wrong but fast', () => {
+  const s = L.summarize(['aaa', 'bbb', 'ccc'], ['xxx', 'yyy', 'zzz'], 60000);
+  assert.strictEqual(s.accuracy, 0);
+  assert.strictEqual(s.adjWpm, 0);
+  assert.ok(s.grossWpm > 0);
+});
+test('consistency is 100 for identical runs and lower when speed swings', () => {
+  const steady = [{ lang: 'en', secs: 30, wpm: 30 }, { lang: 'en', secs: 30, wpm: 30 }, { lang: 'en', secs: 30, wpm: 30 }];
+  assert.strictEqual(L.consistency(steady, 'en', 30), 100);
+  const wild = [{ lang: 'en', secs: 30, wpm: 10 }, { lang: 'en', secs: 30, wpm: 40 }, { lang: 'en', secs: 30, wpm: 20 }];
+  assert.ok(L.consistency(wild, 'en', 30) < 60);
+});
+test('consistency says nothing until there are three runs to compare', () => {
+  assert.strictEqual(L.consistency([{ lang: 'en', secs: 30, wpm: 30 }], 'en', 30), null);
+  assert.strictEqual(L.consistency([], 'en', 30), null);
+});
+test('consistency only compares runs of the same language and length', () => {
+  const h = [{ lang: 'en', secs: 30, wpm: 30 }, { lang: 'ar', secs: 30, wpm: 99 }, { lang: 'en', secs: 60, wpm: 12 }];
+  assert.strictEqual(L.consistency(h, 'en', 30), null);
+});
+
+// ---------- per-finger mistakes ----------
+test('fingerOf maps physical keys to fingers and space to the thumb', () => {
+  assert.strictEqual(L.fingerOf('KeyA'), 'L5');
+  assert.strictEqual(L.fingerOf('KeyJ'), 'R2');
+  assert.strictEqual(L.fingerOf('Semicolon'), 'R5');
+  assert.strictEqual(L.fingerOf('Space'), 'TH');
+  assert.strictEqual(L.fingerOf('KeyNope'), null);
+});
+test('fingerStats counts mistakes per finger from saved key codes', () => {
+  const s = L.fingerStats([{ badCodes: { KeyA: 3, KeyQ: 1, KeyJ: 2 } }, { badCodes: { KeyA: 1 } }]);
+  assert.deepStrictEqual(s.map(r => [r.finger, r.errors]), [['L5', 5], ['R2', 2]]);
+  assert.strictEqual(s[0].name, L.FINGER_NAME.L5);
+  assert.strictEqual(s[0].share + s[1].share, 100);
+});
+test('fingerStats falls back to wrong characters from older attempts', () => {
+  const s = L.fingerStats([{ lang: 'en', badKeys: { q: 2, a: 1 } }]);
+  assert.deepStrictEqual(s.map(r => [r.finger, r.errors]), [['L5', 3]]);
+});
+test('fingerStats ignores empty history and attempts without mistakes', () => {
+  assert.deepStrictEqual(L.fingerStats([]), []);
+  assert.deepStrictEqual(L.fingerStats([{ wpm: 20, badKeys: {} }]), []);
+  assert.deepStrictEqual(L.fingerStats(null), []);
+});
+test('weakFingers returns the worst fingers first', () => {
+  const h = [{ badCodes: { KeyP: 9, KeyA: 2, KeyL: 5 } }];
+  assert.deepStrictEqual(L.weakFingers(h, 2), ['R5', 'R4']);
+  assert.deepStrictEqual(L.weakFingers(h), ['R5']);
+});
+test('fingerCodes returns every key that finger owns', () => {
+  const codes = L.fingerCodes(['L5']);
+  assert.deepStrictEqual(codes.sort(), ['KeyA', 'KeyQ', 'KeyZ']);
+});
+test('drillText only uses the keys of the fingers being trained', () => {
+  const codes = L.fingerCodes(['L4']);
+  const allowed = new Set(codes.map(c => L.LAYOUT.en[c]));
+  const text = L.drillText('en', codes, Math.random, 12);
+  assert.strictEqual(text.split(' ').length, 12);
+  text.replace(/ /g, '').split('').forEach(c => assert.ok(allowed.has(c), c));
+});
+test('drillText never repeats the same word twice in a row', () => {
+  const text = L.drillText('en', L.fingerCodes(['L5']), Math.random, 15).split(' ');
+  for (let i = 1; i < text.length; i++) assert.notStrictEqual(text[i], text[i - 1]);
+});
+test('drillText handles an empty key set', () => {
+  assert.strictEqual(L.drillText('en', [], Math.random, 5), '');
+});
+test('drillText works for the Arabic layout too', () => {
+  const codes = L.fingerCodes(['L2']);
+  const allowed = new Set(codes.map(c => L.LAYOUT.ar[c]));
+  const text = L.drillText('ar', codes, Math.random, 8);
+  assert.ok(text.length > 0);
+  L.tokenize('ar', text).forEach(t => { if (t !== ' ') assert.ok(allowed.has(t), t); });
+});

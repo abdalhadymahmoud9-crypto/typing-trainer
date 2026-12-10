@@ -3,7 +3,7 @@
   var L = window.TypingLogic;
   var KEY = 'typing-trainer-history-v1';
   var $ = function (id) { return document.getElementById(id); };
-  var state = { lang: 'ar', secs: 30, words: [], idx: 0, typed: [], start: 0, timerId: null, done: false };
+  var state = { lang: 'ar', secs: 30, words: [], idx: 0, typed: [], start: 0, timerId: null, done: false, badCodes: {} };
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
   function save(h) { try { localStorage.setItem(KEY, JSON.stringify(h.slice(-50))); } catch (e) {} }
@@ -32,7 +32,7 @@
   function reset() {
     clearInterval(state.timerId);
     state.words = L.pickWords(L.BANK[state.lang], 120);
-    state.idx = 0; state.typed = []; state.start = 0; state.done = false;
+    state.idx = 0; state.typed = []; state.start = 0; state.done = false; state.badCodes = {};
     $('timer').textContent = state.secs;
     $('bar').style.width = '0%'; $('livewpm').textContent = '0';
     $('hint').textContent = 'ابدأ الكتابة وهيشتغل العدّاد';
@@ -62,11 +62,14 @@
     var elapsed = Math.min(Date.now() - state.start, state.secs * 1000);
     var s = L.summarize(state.words, typed, elapsed);
     var h = load();
-    h.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), t: Date.now(), lang: state.lang, secs: state.secs, wpm: s.wpm, acc: s.accuracy, badKeys: s.badKeys });
+    h.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), t: Date.now(), lang: state.lang, secs: state.secs, wpm: s.wpm, acc: s.accuracy, adjWpm: s.adjWpm, grossWpm: s.grossWpm, badKeys: s.badKeys, badCodes: state.badCodes });
     save(h);
     $('input').disabled = true;
     $('r-wpm').textContent = s.wpm;
+    $('r-adj').textContent = s.adjWpm;
     $('r-acc').textContent = s.accuracy + '%';
+    var cons = L.consistency(h, state.lang, state.secs);
+    $('r-cons').textContent = cons == null ? '—' : cons + '%';
     $('r-words').textContent = s.correctWords;
     $('r-best').textContent = L.bestWpm(h, state.lang, state.secs);
     $('result').hidden = false;
@@ -94,6 +97,7 @@
 
   function drawStats() {
     var h = load();
+    drawFingers(h);
     var cv = $('chart'), ctx = cv.getContext('2d');
     var w = cv.clientWidth, ht = cv.clientHeight, dpr = window.devicePixelRatio || 1;
     cv.width = w * dpr; cv.height = ht * dpr; ctx.scale(dpr, dpr); ctx.direction = 'ltr'; ctx.clearRect(0, 0, w, ht);
@@ -124,6 +128,67 @@
       el.appendChild(s);
     });
   }
+
+  var FCOLORS = { L5: '#C2185B', L4: '#C2410C', L3: '#A16207', L2: '#15803D', R2: '#0369A1', R3: '#4338CA', R4: '#7E22CE', R5: '#BE185D', TH: '#b3a6d1' };
+
+  // Mistakes counted per finger, because "your left pinky is the problem" is actionable
+  // and "you made 40 mistakes" is not.
+  function drawFingers(h) {
+    var box = $('fingers'), btn = $('drill-weak');
+    if (!box) return;
+    var rows = L.fingerStats(h);
+    box.innerHTML = '';
+    if (!rows.length) {
+      box.innerHTML = '<span class="muted">هتظهر بعد أول محاولة فيها غلطات.</span>';
+      if (btn) btn.hidden = true;
+      return;
+    }
+    var max = rows[0].errors || 1;
+    rows.forEach(function (r) {
+      var row = document.createElement('div'); row.className = 'fr';
+      var dot = document.createElement('i'); dot.style.background = FCOLORS[r.finger] || '#888';
+      var name = document.createElement('b'); name.textContent = r.name;
+      var bar = document.createElement('span'); bar.className = 'frbar';
+      var fill = document.createElement('i'); fill.style.background = FCOLORS[r.finger] || '#888';
+      fill.style.width = Math.max(6, Math.round((r.errors / max) * 100)) + '%'; bar.appendChild(fill);
+      var num = document.createElement('span'); num.className = 'frn'; num.textContent = r.errors + ' · ' + r.share + '%';
+      row.appendChild(dot); row.appendChild(name); row.appendChild(bar); row.appendChild(num);
+      box.appendChild(row);
+    });
+    if (btn) { btn.hidden = false; btn.textContent = 'درّب ' + rows[0].name; }
+  }
+
+  if ($('drill-weak')) $('drill-weak').onclick = function () {
+    var h = load(), rows = L.fingerStats(h);
+    if (!rows.length || !window.TTLessons) return;
+    // the worst finger, plus the runner-up when it is close, so a drill trains a pattern and not one key
+    var fingers = [rows[0].finger];
+    if (rows[1] && rows[1].errors >= rows[0].errors / 2) fingers.push(rows[1].finger);
+    window.TTLessons.drill(state.lang, L.fingerCodes(fingers), 'تدريب: ' + rows[0].name);
+  };
+
+  function paintNet() {
+    var el = $('net');
+    if (!el) return;
+    el.textContent = navigator.onLine ? '' : 'أوفلاين — التطبيق شغال من النسخة المحفوظة على الجهاز';
+  }
+  window.addEventListener('online', paintNet);
+  window.addEventListener('offline', paintNet);
+  paintNet();
+
+  // Mistakes are read off the physical key that was pressed, so a wrong finger is recorded
+  // even when the wrong character happens to be the right one (Arabic layout on an English keyboard).
+  $('input').addEventListener('keydown', function (e) {
+    if (state.done || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!e.key || e.key.length !== 1 || e.key === ' ') return;
+    var target = L.normalize(state.words[state.idx] || '');
+    var at = L.normalize(e.target.value).length;
+    var want = target[at];
+    if (want && L.normalize(e.key) !== want) {
+      var code = e.code && e.code !== 'Unidentified' ? e.code : 'Unknown';
+      state.badCodes[code] = (state.badCodes[code] || 0) + 1;
+    }
+  });
 
   function setBtn(group, active) {
     group.forEach(function (b) { b.classList.toggle('on', b === active); b.setAttribute('aria-pressed', b === active); });

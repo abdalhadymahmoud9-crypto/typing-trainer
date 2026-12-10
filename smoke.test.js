@@ -134,6 +134,8 @@ test('the finger panel and its drill use the mistakes that were saved', () => {
 
   btn.onclick();
   assert.strictEqual(app.el('stage').classList.contains('on'), true, 'the drill opens the practice stage');
+  assert.strictEqual(app.el('pane-lessons').hidden, false, 'the drill must show the lessons pane, not leave the test pane up');
+  assert.strictEqual(app.el('pane-test').hidden, true);
   assert.match(app.el('st-title').textContent, /^تدريب: /);
   assert.ok(app.el('ribbon').children.length > 3, 'the drill renders its tokens');
   assert.ok(app.el('st-msg').textContent.includes('الصوابع'));

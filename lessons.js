@@ -122,6 +122,7 @@
   // It reuses the lesson stage (same keyboard, same finger labels) but is not a graded lesson.
   function drill(lg, codes, label) {
     if (!codes || !codes.length) return;
+    showTab('lessons');
     lang = lg;
     $('ll-ar').classList.toggle('on', lang === 'ar'); $('ll-en').classList.toggle('on', lang === 'en');
     cur = -1; active = true; pos = 0; mistakes = 0; start = 0; badKeys = {};

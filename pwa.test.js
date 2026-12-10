@@ -62,6 +62,12 @@ test('the offline cache is versioned, so a new build replaces the old copy', () 
   assert.match(sw, /caches\.delete/, 'old caches must be cleaned up on activate');
 });
 
+test('an installed app picks up a new deploy on its next visit', () => {
+  // cache-first alone would freeze the app on the build that installed it
+  assert.match(sw, /caches\.match\(req, \{ ignoreSearch: true \}\)[\s\S]*var fresh = fetch\(req\)/);
+  assert.match(sw, /c\.put\(req, copy\)/);
+});
+
 test('the page registers the service worker and links the manifest', () => {
   assert.match(html, /serviceWorker\.register\('sw\.js'\)/);
   assert.match(html, /<link rel="manifest" href="manifest\.webmanifest">/);

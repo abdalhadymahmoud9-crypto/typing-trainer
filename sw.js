@@ -1,6 +1,6 @@
 /* Offline cache for the typing trainer.
    Bump CACHE whenever a file in ASSETS changes, or phones keep the old copy. */
-var CACHE = 'typing-trainer-v1';
+var CACHE = 'typing-trainer-v2';
 var ASSETS = [
   './',
   'index.html',
@@ -53,13 +53,16 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
+  // Stale-while-revalidate: answer from the cache at once, then fetch in the
+  // background and store the fresh copy. Without the background fetch an
+  // installed app would keep serving an old script until the cache name changed.
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (res) {
+      var fresh = fetch(req).then(function (res) {
         if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
         return res;
-      });
+      }).catch(function () { return hit; });
+      return hit || fresh;
     })
   );
 });

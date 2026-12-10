@@ -1,6 +1,6 @@
 /* Offline cache for the typing trainer.
    Bump CACHE whenever a file in ASSETS changes, or phones keep the old copy. */
-var CACHE = 'typing-trainer-v2';
+var CACHE = 'typing-trainer-v3';
 var ASSETS = [
   './',
   'index.html',
@@ -25,7 +25,16 @@ var ASSETS = [
 ];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    // cache: 'reload' skips the browser's HTTP cache, which still holds the
+    // previous build for a few minutes after a deploy. addAll would also abort
+    // the whole install if one file failed, so each file is stored on its own.
+    return Promise.all(ASSETS.map(function (u) {
+      return fetch(new Request(u, { cache: 'reload' })).then(function (res) {
+        if (res && res.ok) return c.put(u, res);
+      }).catch(function () {});
+    }));
+  }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {

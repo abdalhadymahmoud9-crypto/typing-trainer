@@ -62,6 +62,10 @@ test('the offline cache is versioned, so a new build replaces the old copy', () 
   assert.match(sw, /caches\.delete/, 'old caches must be cleaned up on activate');
 });
 
+test('precaching skips the HTTP cache, so a fresh install never stores the previous build', () => {
+  assert.match(sw, /fetch\(new Request\(u, \{ cache: 'reload' \}\)\)/);
+});
+
 test('an installed app picks up a new deploy on its next visit', () => {
   // cache-first alone would freeze the app on the build that installed it
   assert.match(sw, /caches\.match\(req, \{ ignoreSearch: true \}\)[\s\S]*var fresh = fetch\(req\)/);

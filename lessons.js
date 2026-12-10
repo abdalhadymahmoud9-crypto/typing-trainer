@@ -86,13 +86,17 @@
   function finish() {
     active = false;
     var r = L.gradeLesson(tokens.length, mistakes, Date.now() - start);
-    var p = L.recordLesson(load(), lang, cur, r); save(p);
+    var p = load();
+    // cur < 0 means a finger drill, which is practice, not a graded lesson
+    if (cur >= 0) { p = L.recordLesson(p, lang, cur, r); save(p); }
     var weak = Object.keys(badKeys).sort(function (a, b) { return badKeys[b] - badKeys[a]; }).slice(0, 3).map(function (k) { return k + ' ×' + badKeys[k]; }).join('  ');
     var box = $('st-result'); box.hidden = false;
     box.innerHTML = '<div class="stat"><b>' + '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) + '</b><span>' + (r.passed ? 'عدّيت الدرس' : 'محتاج دقة 95% على الأقل') + '</span></div>' +
       '<div class="stat"><b>' + r.acc + '%</b><span>الدقة</span></div><div class="stat"><b>' + r.wpm + '</b><span>كلمة في الدقيقة</span></div>' +
       '<div class="stat"><b>' + mistakes + '</b><span>غلطات' + (weak ? ': ' + weak : '') + '</span></div>';
-    $('st-msg').textContent = r.passed ? (cur + 1 < L.lessonCount() ? 'الدرس اللي بعده اتفتح. ارجع لقائمة الدروس.' : 'خلّصت كل الدروس.') : 'جرّب تاني بهدوء. الدقة قبل السرعة.';
+    $('st-msg').textContent = cur < 0
+      ? (mistakes ? 'خلصت التدريب. جرّب تاني، أو ارجع للاختبار وشوف الصوابع.' : 'خلصت التدريب من غير غلطة. جرّب صباع تاني.')
+      : (r.passed ? (cur + 1 < L.lessonCount() ? 'الدرس اللي بعده اتفتح. ارجع لقائمة الدروس.' : 'خلّصت كل الدروس.') : 'جرّب تاني بهدوء. الدقة قبل السرعة.');
     $('big').textContent = r.passed ? '✓' : '↻'; $('fing').textContent = '';
     renderList();
   }
@@ -113,5 +117,25 @@
       var hit = document.querySelector('#kb .key.hit'); if (hit) { hit.classList.add('bad'); setTimeout(function () { hit.classList.remove('bad'); }, 160); }
     }
   });
+
+  // Finger drill: practice the keys of the fingers that make the most mistakes.
+  // It reuses the lesson stage (same keyboard, same finger labels) but is not a graded lesson.
+  function drill(lg, codes, label) {
+    if (!codes || !codes.length) return;
+    lang = lg;
+    $('ll-ar').classList.toggle('on', lang === 'ar'); $('ll-en').classList.toggle('on', lang === 'en');
+    cur = -1; active = true; pos = 0; mistakes = 0; start = 0; badKeys = {};
+    tokens = L.tokenize(lang, L.drillText(lang, codes, Math.random, 12));
+    if (!tokens.length) return;
+    $('stage').classList.add('on'); $('st-result').hidden = true;
+    $('st-title').textContent = label || 'تدريب على حروف مختارة';
+    $('st-msg').textContent = 'الحروف دي من الصوابع اللي بتغلط فيها أكتر. اضغط الحرف المنوّر.';
+    $('ribbon').className = 'ribbon' + (lang === 'en' ? ' ltr' : '');
+    drawKeyboard(codes.concat(['Space']));
+    renderStep(); renderList();
+    $('stage').scrollIntoView({ block: 'nearest' });
+  }
+  window.TTLessons = { drill: drill };
+
   window.addEventListener('storage', renderList);
 })();

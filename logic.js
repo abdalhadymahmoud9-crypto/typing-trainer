@@ -43,23 +43,47 @@
     return { correct: typed === target, correctChars: correctChars, typedLen: typed.length, errors: errors };
   }
 
+  // Three speed figures, because one number always lies about something:
+  //   wpm      strict: only words typed completely right count. Encourages accuracy, reads low.
+  //   grossWpm every character typed (spaces included) / 5 per minute. Ignores mistakes.
+  //   adjWpm   grossWpm scaled by character accuracy: the usual "net" speed.
+  //   accuracy correct characters / characters typed.
   function summarize(targets, typedWords, elapsedMs) {
-    var typedTotal = 0, charCorrect = 0, goodWords = 0, netChars = 0, badKeys = {};
+    var typedTotal = 0, charCorrect = 0, goodWords = 0, netChars = 0, badKeys = {}, errors = 0;
     for (var i = 0; i < typedWords.length; i++) {
       var r = compareWord(typedWords[i], targets[i] || '');
       typedTotal += r.typedLen;
       charCorrect += r.correctChars;
       if (r.correct) { goodWords++; netChars += r.typedLen + 1; }
-      r.errors.forEach(function (k) { if (k !== '+') badKeys[k] = (badKeys[k] || 0) + 1; });
+      r.errors.forEach(function (k) { if (k !== '+') badKeys[k] = (badKeys[k] || 0) + 1; errors++; });
     }
     var minutes = Math.max(elapsedMs, 1) / 60000;
+    var typedChars = typedTotal + Math.max(0, typedWords.length - 1);
+    var grossWpm = Math.round(typedChars / 5 / minutes);
+    var acc = typedTotal ? charCorrect / typedTotal : 0;
     return {
       wpm: Math.round(netChars / 5 / minutes),
-      accuracy: typedTotal ? Math.round((charCorrect / typedTotal) * 100) : 0,
+      grossWpm: grossWpm,
+      adjWpm: Math.round(grossWpm * acc),
+      accuracy: Math.round(acc * 100),
+      charAccuracy: Math.round(acc * 100),
+      errors: errors,
       words: typedWords.length,
       correctWords: goodWords,
       badKeys: badKeys
     };
+  }
+
+  // How steady the speed is across recent attempts of the same run, 0-100.
+  // 100 means every run landed on the same speed; null until there are three runs to compare.
+  function consistency(history, lang, secs) {
+    var xs = (history || []).filter(function (h) { return (!lang || h.lang === lang) && (!secs || h.secs === secs); })
+      .slice(-10).map(function (h) { return Number(h.wpm) || 0; });
+    if (xs.length < 3) return null;
+    var mean = xs.reduce(function (a, b) { return a + b; }, 0) / xs.length;
+    if (!mean) return null;
+    var sd = Math.sqrt(xs.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / xs.length);
+    return Math.max(0, Math.round((1 - sd / mean) * 100));
   }
 
 
@@ -210,8 +234,74 @@
     return out;
   }
 
+  // ---------- Per-finger mistakes ----------
+  // Lessons already teach which finger owns each key; the same map turns mistakes into
+  // "your left pinky is the problem", which is the thing a learner can act on.
+  var FINGER_ORDER = ['L5', 'L4', 'L3', 'L2', 'R2', 'R3', 'R4', 'R5'];
+
+  function fingerOf(code) {
+    if (code === 'Space') return 'TH';
+    return FINGER[code] || null;
+  }
+
+  // Attempts saved by the app carry badCodes (physical key -> mistakes). Older attempts only
+  // carry badKeys (wrong character -> mistakes), so those are looked up in the layout instead.
+  function fingerStats(history) {
+    var byFinger = {}, total = 0;
+    (history || []).forEach(function (h) {
+      if (!h) return;
+      var add = function (finger, n) { if (!finger || !n) return; byFinger[finger] = (byFinger[finger] || 0) + n; total += n; };
+      if (h.badCodes) Object.keys(h.badCodes).forEach(function (code) { add(fingerOf(code), h.badCodes[code]); });
+      else if (h.badKeys) Object.keys(h.badKeys).forEach(function (ch) {
+        add(fingerOf(codeForChar(h.lang || 'ar', ch)), h.badKeys[ch]);
+      });
+    });
+    return FINGER_ORDER.filter(function (f) { return byFinger[f]; }).map(function (f) {
+      return { finger: f, name: FINGER_NAME[f], errors: byFinger[f], share: total ? Math.round((byFinger[f] / total) * 100) : 0 };
+    }).sort(function (a, b) { return b.errors - a.errors; });
+  }
+
+  function weakFingers(history, n) {
+    return fingerStats(history).slice(0, n || 1).map(function (r) { return r.finger; });
+  }
+
+  function fingerCodes(fingers) {
+    return Object.keys(FINGER).filter(function (c) { return fingers.indexOf(FINGER[c]) >= 0; });
+  }
+
+  // Practice words built only from the given physical keys, so the weak finger does the work.
+  // Real words first; pseudo-words when the key set is too small to spell anything.
+  function drillText(lang, codes, rand, count) {
+    rand = rand || Math.random; count = count || 10;
+    var map = LAYOUT[lang] || {}, chars = codes.map(function (c) { return map[c]; }).filter(Boolean);
+    if (!chars.length) return '';
+    var allowed = {};
+    chars.forEach(function (c) { allowed[c] = 1; });
+    var pool = (BANK[lang] || []).filter(function (w) {
+      return w.split('').every(function (c) { return allowed[c]; });
+    });
+    // A narrow key set can spell only a word or two ("q a z" spells just "a"), so pseudo-words
+    // fill in until there is enough variety to drill without repeating one word forever.
+    var realEnough = pool.length >= 4;
+    var pick = function () {
+      if (realEnough || (pool.length && rand() < 0.5)) return pool[Math.floor(rand() * pool.length)];
+      var len = 2 + Math.floor(rand() * 3), w = '';
+      for (var j = 0; j < len; j++) w += chars[Math.floor(rand() * chars.length)];
+      return w;
+    };
+    var words = [];
+    for (var i = 0; i < count; i++) {
+      var w = pick(), guard = 0;
+      while (w === words[words.length - 1] && guard++ < 20) w = pick();
+      words.push(w);
+    }
+    return words.join(' ');
+  }
+
   return { ROWS: ROWS, LAYOUT: LAYOUT, FINGER: FINGER, FINGER_NAME: FINGER_NAME, HOME: HOME, STEPS: STEPS, lessonKeys: lessonKeys, lessonCount: lessonCount,
            makeLessonText: makeLessonText, tokenize: tokenize, codeForChar: codeForChar, isHit: isHit, gradeLesson: gradeLesson,
            isUnlocked: isUnlocked, recordLesson: recordLesson, BANK: BANK, normalize: normalize, pickWords: pickWords, compareWord: compareWord,
-           summarize: summarize, weakKeys: weakKeys, bestWpm: bestWpm, keepInView: keepInView };
+           summarize: summarize, weakKeys: weakKeys, bestWpm: bestWpm, keepInView: keepInView,
+           consistency: consistency, fingerOf: fingerOf, fingerStats: fingerStats, weakFingers: weakFingers,
+           fingerCodes: fingerCodes, drillText: drillText, FINGER_ORDER: FINGER_ORDER };
 });

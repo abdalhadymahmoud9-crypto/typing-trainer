@@ -1,40 +1,67 @@
 # Typing Trainer (مدرّب الكتابة)
 
-Arabic and English typing practice. Pick a language and 30 or 60 seconds, type the words, press space to move on. Shows words per minute, accuracy, your best score, a chart of the last 20 attempts, and the letters you miss most.
+Live: https://abdalhadymahmoud9-crypto.github.io/typing-trainer/
 
-- WPM counts only correct words (5 characters = 1 word). Accuracy is correct characters out of typed characters.
-- Arabic diacritics (tashkeel) are ignored when comparing, so you do not need to type them.
-- History (last 50 attempts) is stored in your browser only (localStorage). No account, no network calls.
-- Word lists are written for this project (about 130 Arabic and 130 English common words), so repeats happen in longer runs.
+Arabic and English typing practice that runs in the browser and works offline. Three parts: a timed speed test, 12 finger lessons that teach the physical keyboard, and a graded course from the home row to a final test and a certificate.
 
-## Run / test
-`python3 -m http.server`, open http://localhost:8000. Tests: `npm test` (Node 18+). `logic.js` has the scoring maths and is covered by `logic.test.js`.
+## What it does
+
+**Speed test.** Pick Arabic or English, 30 or 60 seconds, type, press space to move to the next word. The word you are on stays in view. Each run is saved and you get a chart of your last 20 runs.
+
+**Three speed figures, because one always lies about something.**
+
+| Figure | How it is worked out | What it is for |
+| --- | --- | --- |
+| ك/د (كلمات صح بس) | only words typed completely right: `(correct chars + 1 space per word) / 5 / minutes` | strictest, reads low |
+| سرعة بعد الغلطات | every character typed, spaces included, `/ 5 / minutes`, multiplied by character accuracy | the usual "net" speed |
+| دقة الحروف | correct characters / characters typed | accuracy |
+
+Plus **الثبات** (steadiness): how little your speed swings across your last three runs of the same language and length, 0-100, where 100 means every run landed on the same speed. It is only shown once there are three runs to compare.
+
+Arabic diacritics (tashkeel), the superscript alef and tatweel are ignored when comparing, so you never have to type them.
+
+**Mistakes per finger.** Every wrong keypress is recorded against the physical key that was pressed (`KeyboardEvent.code`), mapped to the finger that owns it, and shown as a row per finger with a count and a share. The button under it starts a drill built only from the keys of your two worst fingers: real words when the key set can spell any, otherwise short pseudo-words, so the weak finger does the work instead of the whole keyboard. Older runs that only stored the wrong character are mapped back to a finger through the layout, so the panel is not empty for existing users.
+
+**Lessons.** 12 lessons, each adds two keys on top of the last: home row, G and H, then up the top row, down the bottom row, punctuation. Every step shows the character, the finger that owns it, and its place on a drawn keyboard, coloured per finger. The lesson judges the physical key, not the character, so you can train the Arabic layout on an English keyboard. Stars: 1 = 95% accuracy, 2 = 98% and 20 wpm, 3 = 99% and 30 wpm. Lessons unlock in order.
+
+**Course.** Two tracks (Arabic, English), a warm-up and 7 stages, each with a practice step and a test, then a final test on a fresh text and a completion certificate you can download as an image. Stages 1-3 are graded on the physical key; from stage 4 on they are graded on the character, because Shift and hamza positions differ between systems. The course also has a quick review, a free drill, and a drill built from your weakest letters.
+
+**Accounts (optional).** Sign in with Google and progress syncs to that account through Firestore, one document per app under `users/{uid}/apps/typing`, owner-only by rules. Devices merge instead of overwriting each other. Without signing in everything stays in the browser.
+
+**Offline.** A service worker caches the page, its scripts, the icons and the manifest on first visit, so after that the app opens and works with no connection; runs are saved locally and sync when you are back. Firebase and font requests are never cached, so a stale cache can never sit between the account sync and the server. The page says so when it is running offline.
+
+## Run and test
+
+    python3 -m http.server      # then open http://localhost:8000
+    npm test                    # Node 18+, no dependencies
+
+93 tests, run by GitHub Actions on every push and pull request (`.github/workflows/test.yml`). They cover:
+
+- `logic.test.js` - the scoring model, steadiness, per-finger mistakes, drill text, the layout and finger maps, lesson grading and progress, scroll keeping.
+- `course*.test.js` - stage pacing, course content integrity (every text uses only the keys of its stage), progress records and certificates.
+- `pwa.test.js` - every file the page loads exists and is precached, the cache is versioned, the manifest is valid and its icons exist, canonical and social URLs match where the app is deployed, every element id the scripts reach for exists in the page, and every script parses.
+- `smoke.test.js` - boots the real page scripts against a small fake DOM and a fake clock, types a full run, and checks what gets saved, the finger panel, and that a finger drill does not touch lesson progress.
+
+## Files
+
+| File | What is in it |
+| --- | --- |
+| `logic.js` | scoring, steadiness, finger maps and drill text, lesson steps and grading. Pure functions, no DOM |
+| `app.js` | speed test: words, timer, live speed, results, chart, finger panel |
+| `lessons.js` | lesson list, drawn keyboard, drill mode |
+| `course.js`, `coursecontent*.js`, `coursegen.js`, `coursestate.js`, `course-ui.js` | the course: scoring, texts, key order, progress and certificate |
+| `appsync.js`, `merge.js`, `firebase-config.js` | optional Google sign-in and per-account sync |
+| `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png` | offline cache, install metadata, icons |
 
 ## Limits
-No Google sync. Word lists are short. Tested on desktop Chrome; mobile keyboards with autocorrect may behave differently.
+
+- The word lists are about 130 Arabic and 130 English common words, written for this project, so long runs repeat words.
+- Mobile phone keyboards are not what the lessons train, and autocorrect changes what reaches the page; the course says so. Tested on desktop Chrome.
+- The Arabic key order was checked against key-test.com and learntype.app (Arabic 101, unshifted characters only). Arabic diacritics and Arabic-Indic digits are not trained.
+- The course pass marks (92-95% accuracy, 8-26 wpm for stages, 96% and 30 wpm for the final test) are this app's own choice, not an outside standard.
+- The certificate is issued by the app itself, records completion and your result only, is not identity-checked, and lives in the browser so it can be edited.
+- Keyboard layouts other than ANSI / Arabic 101 are not tested.
 
 ## Credits
+
 Built with AI assistance.
-
-## دروس الأصابع (جديد)
-12 درس لتعلّم اللمس على الكيبورد الحقيقي (كمبيوتر): صف الارتكاز، الصف العلوي والسفلي، الأرقام. كل درس بيوضّح الحرف المطلوب، أنهي صباع بيضغطه، ومكانه على كيبورد مرسوم. النجوم: 1 = دقة 95%، 2 = دقة 98% و20 كلمة/د، 3 = دقة 99% و30 كلمة/د.
-
-## حفظ التقدّم بحساب جوجل
-تسجيل الدخول اختياري. التقدّم بيتخزّن في Firebase (Firestore) تحت `users/{uid}/apps/typing`، ومتاح لصاحب الحساب بس حسب قواعد المشروع. من غير تسجيل دخول كل حاجة بتفضل في المتصفح.
-
-## حدود معروفة
-- ترتيب الحروف العربي متراجع مع key-test.com و learntype.app (عربي 101، الحروف من غير Shift بس).
-- الدرس بيحسب الزرار الفعلي على الكيبورد (مش الحرف اللي طلع)، عشان العضلات تحفظ المكان الصح. تقدر تتمرن على الحروف العربي حتى لو الكيبورد عندك إنجليزي. لو المتصفح مبعتش كود الزرار (بعض كيبوردات الموبايل) بنقارن بالحرف.
-- مفيش اختبار للتزامن غير يدوي.
-
-## الكورس الكامل (جديد)
-مسارين (عربي وإنجليزي)، تمهيد و٧ مراحل، كل مرحلة ليها تمرين واختبار، واختبار نهائي بنص جديد وشهادة إتمام كصورة.
-- العدّي في كل مرحلة بيتحسب بدقة وسرعة صافية. الأرقام (٩٢-٩٥٪ دقة، ٨-٢٦ ك/د للمراحل، و٩٦٪/٣٠ للنهائي، و٩٨٪/٤٥ للتميّز) معايير اخترتها للتطبيق ومش متحقق منها من مصدر خارجي. في العربي لسه مبدئية.
-- المراحل ١-٣ بتتقيّم على الزرار الفعلي (KeyboardEvent.code). من مرحلة ٤ على الحرف اللي بيطلع، لأن مواضع Shift والهمزات بتختلف بين الأنظمة. التشكيل والأرقام العربي مش متدرّب عليهم.
-- الصافي = (الحروف الصح ÷ ٥) ÷ الدقايق من أول لآخر ضغطة، والوقفات محسوبة. الدقة = الصح ÷ (المكتوب + الغلطات المصحَّحة). مفيش رفض بسبب السرعة أو انتظام التوقيت. بس الاختبار النهائي بيتجاهل أحداث مش من الكيبورد (isTrusted=false) واللصق.
-- الشهادة صادرة من التطبيق نفسه وبتسجّل إتمام الكورس ونتيجتك فيه بس. مش تحقق هوية، مش معتمدة، ومحفوظة في المتصفح فمش مقاومة للتعديل.
-- التقدّم سجلات بمعرّف (typing-trainer-course-v1) بتتزامن مع حساب جوجل وبتتدمج بالمعرّف. من غير تسجيل بيفضل على الجهاز.
-- الملفات: course.js (حساب النتيجة)، coursecontent*.js (النصوص + فحص إن كل نص بيستخدم حروف المرحلة بس)، coursegen.js (خطوات الحروف)، coursestate.js (التقدّم والشهادة)، course-ui.js.
-- مراحل ١ لـ ٣ فيها ١٦ خطوة، كل خطوة حرفين جداد: تمرين على الحرفين، أزواج حروف، كلمات حقيقية، جملة. بتعدّي بدقة ٩٠٪ من غير شرط سرعة. فيه مراجعة سريعة في أول المرحلة، وتدريب على الحروف الضعيفة بيتبني من إحصائيات كل حرف في محاولاتك. مراحل ٤ لـ ٧ فيها ١٢ خطوة نصية: Shift والهمزات والأرقام والترقيم، ثم أزواج حروف شائعة وكلمات قصيرة وجمل، ثم جمل بإيقاع ثابت وكلمات طويلة، ثم فقرات. دي خطوات على نقطة واحدة مش حرف حرف، وبتتقيّم بالحرف اللي بيطلع فعلًا.
-- تعليم مسار كمكتمل يدويًا (manual) بيفتح كل حاجة من غير درجات، ومبيصدرش شهادة ولا بيتحسب كنتيجة اختبار.
-- مش مجرَّب: كيبورد الموبايل، وتخطيطات كيبورد غير ANSI/Arabic 101.

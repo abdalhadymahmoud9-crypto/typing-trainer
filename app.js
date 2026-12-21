@@ -99,11 +99,12 @@
     var h = load();
     drawFingers(h);
     var cv = $('chart'), ctx = cv.getContext('2d');
-    var w = cv.clientWidth, ht = cv.clientHeight, dpr = window.devicePixelRatio || 1;
-    cv.width = w * dpr; cv.height = ht * dpr; ctx.scale(dpr, dpr); ctx.direction = 'ltr'; ctx.clearRect(0, 0, w, ht);
     var pts = h.slice(-20);
     $('chart-empty').hidden = pts.length > 0;
+    cv.hidden = pts.length === 0;
     if (pts.length) {
+      var w = cv.clientWidth, ht = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+      cv.width = w * dpr; cv.height = ht * dpr; ctx.scale(dpr, dpr); ctx.direction = 'ltr'; ctx.clearRect(0, 0, w, ht);
       var max = Math.max.apply(null, pts.map(function (p) { return p.wpm; }).concat([10]));
       ctx.strokeStyle = 'rgba(12,12,14,.12)'; ctx.fillStyle = '#5B6068'; ctx.font = '12px sans-serif';
       ctx.beginPath(); ctx.moveTo(30, 10); ctx.lineTo(30, ht - 20); ctx.lineTo(w - 6, ht - 20); ctx.stroke();
